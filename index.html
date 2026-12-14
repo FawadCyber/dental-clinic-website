@@ -45,7 +45,7 @@ const B = {"mode": "sample", "title": "Dental clinic website · sample design by
   .logo{display:flex;align-items:center;gap:12px}
   .logo-text{font-size:24px}
   .logo-mark{display:flex;align-items:center;height:56px}
-  .logo-mark img{height:52px;width:auto;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 1px 10px rgba(0,0,0,.25));transition:opacity var(--fast) var(--ease),transform var(--fast) var(--ease)}
+  .logo-mark img{height:var(--logo-h,52px);width:auto;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 1px 10px rgba(0,0,0,.25));transition:opacity var(--fast) var(--ease),transform var(--fast) var(--ease)}
   .logo-mark.original img{filter:drop-shadow(0 1px 10px rgba(0,0,0,.35))}
   .logo:hover .logo-mark img{opacity:.85;transform:translateY(-1px)}
   .links{display:flex;gap:32px;font-family:Oswald,sans-serif;font-weight:400;text-transform:uppercase;font-size:15px;letter-spacing:.02em}
@@ -201,8 +201,10 @@ const B = {"mode": "sample", "title": "Dental clinic website · sample design by
     .links{display:none}
     .nav{height:80px}
     .logo-mark{height:48px}
-    .logo-mark img{height:42px}
+    .logo-mark img{height:calc(var(--logo-h,52px) * .8)}
     .logo.with-img .logo-text{display:none}
+    .logo-text{font-size:20px}
+    .logo-mark img{max-width:180px}
     .hero{height:auto;min-height:640px}
     .hero-copy{margin-top:120px}
     .hero h1{font-size:44px}
@@ -355,11 +357,15 @@ const B = {"mode": "sample", "title": "Dental clinic website · sample design by
 
   const logo = document.getElementById("logo");
   logo.innerHTML = B.logo
-    ? `<span class="logo-mark${B.logoOnHero === "original" ? " original" : ""}"><img src="${B.logo}" alt="${esc(B.name)} logo"></span><span class="logo-text display">${esc(B.name)}</span>`
-    : `<span class="logo-text display">${esc(B.name)}</span>`;
-  if (B.logo) { logo.classList.add("with-img"); logo.querySelector(".logo-text").style.display = "none"; }
+    ? `<span class="logo-mark${B.logoOnHero === "original" ? " original" : ""}"${B.logoSize ? ` style="--logo-h:${B.logoSize}px"` : ""}><img src="${B.logo}" alt="${esc(B.name)} logo"></span><span class="logo-text display">${esc(B.brand || B.name)}</span>`
+    : `<span class="logo-text display">${esc(B.brand || B.name)}</span>`;
+  if (B.logo && !B.logoWithName) { logo.classList.add("with-img"); logo.querySelector(".logo-text").style.display = "none"; }
   const avatar = document.getElementById("avatar");
-  if (B.logo) { avatar.classList.add("has-logo"); avatar.innerHTML = `<img src="${B.logo}" alt="">`; } else avatar.textContent = B.short;
+  const avatarImg = B.avatar || B.logo;  /* "avatar": a square profile picture for the chat preview */
+  if (avatarImg) {
+    avatar.classList.add("has-logo");
+    avatar.innerHTML = `<img src="${avatarImg}" alt=""${B.avatar ? ' style="object-position:center;padding:3px"' : ""}>`;
+  } else avatar.textContent = B.short;
 
   const hero = document.getElementById("heroImg"); hero.src = IMG(B.hero.img, 1800); hero.alt = B.hero.alt;
   const visit = document.getElementById("visitImg"); visit.src = IMG(B.visitImg.img, 1200); visit.alt = B.visitImg.alt; visit.loading = "lazy";
